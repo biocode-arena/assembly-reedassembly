@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1207" viewBox="0 0 480 1207" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How ReedAssembly works</title>
+<desc id="figure-description">ReedAssembly, assembly: 9 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="1206" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">ReedAssembly</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">assembly · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<rect x="8" y="634" width="464" height="351" fill="#edf2f3" rx="6" data-loop="0"/>
+<path d="M240,204 V228" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,296 V320" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,388 V412" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,501 V525" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,614 V662" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,751 V775" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,864 V888" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,977 V1009" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1095 V1119" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="manifest"/>
+<rect x="34" y="640" width="184.523" height="16" fill="#edf2f3"/>
+<path d="M27,645 A6,6 0 1,0 28,650 M27,645 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="651.96" font-size="11" fill="#56657a">Resume each walk after a bridge</text>
+<g data-stage="load">
+<rect x="16" y="136" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="157.04" font-size="14" fill="#202c3a" font-weight="600">Read and pool sequences</text>
+<text x="28" y="177.32" font-size="12" fill="#56657a">Load all FASTQ paths from the manifest; pool samples and mates,</text>
+<text x="28" y="192.32" font-size="12" fill="#56657a">keeping sequences without qualities.</text>
+</g>
+<g data-stage="screen">
+<rect x="16" y="228" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="249.04" font-size="14" fill="#202c3a" font-weight="600">Screen canonical 31-mers</text>
+<text x="28" y="269.32" font-size="12" fill="#56657a">Hash canonical 31-mers into first-hit and repeated-hit bitsets; skip</text>
+<text x="28" y="284.32" font-size="12" fill="#56657a">windows with non-ACGT bases.</text>
+</g>
+<g data-stage="count">
+<rect x="16" y="320" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="341.04" font-size="14" fill="#202c3a" font-weight="600">Count candidate k-mers</text>
+<text x="28" y="361.32" font-size="12" fill="#56657a">Rescan reads; count each canonical key exactly when its repeated-hit</text>
+<text x="28" y="376.32" font-size="12" fill="#56657a">hash bit is set.</text>
+</g>
+<g data-stage="correct">
+<rect x="16" y="412" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="431.96" font-size="11" fill="#56657a" font-weight="600">Read error handling · If all Illumina</text>
+<text x="28" y="454.04" font-size="14" fill="#202c3a" font-weight="600">Correct bases and recount</text>
+<text x="28" y="474.32" font-size="12" fill="#56657a">One pass: take the first base change making all overlapping 31-mers</text>
+<text x="28" y="489.32" font-size="12" fill="#56657a">solid (count ≥ 2); rebuild the index.</text>
+</g>
+<g data-stage="solid">
+<rect x="16" y="525" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="544.96" font-size="11" fill="#56657a" font-weight="600">Read error handling</text>
+<text x="28" y="567.04" font-size="14" fill="#202c3a" font-weight="600">Select solid k-mers</text>
+<text x="28" y="587.32" font-size="12" fill="#56657a">Use exact count ≥ 2 for seeds and ordinary neighbours; retain</text>
+<text x="28" y="602.32" font-size="12" fill="#56657a">low-count membership for bridges.</text>
+</g>
+<g data-stage="graph">
+<rect x="16" y="662" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="674" width="8" height="8" transform="rotate(45 32 678)" fill="#D55E00"/>
+<text x="40" y="681.96" font-size="11" fill="#56657a" font-weight="600">Graph model</text>
+<text x="28" y="704.04" font-size="14" fill="#202c3a" font-weight="600">Generate de Bruijn neighbours</text>
+<text x="28" y="724.32" font-size="12" fill="#56657a">Generate implicit edges by shifting oriented 31-mers one base, giving</text>
+<text x="28" y="739.32" font-size="12" fill="#56657a">exact 30-base overlaps.</text>
+</g>
+<g data-stage="walk">
+<rect x="16" y="775" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="794.96" font-size="11" fill="#56657a" font-weight="600">Repeat and path resolution</text>
+<text x="28" y="817.04" font-size="14" fill="#202c3a" font-weight="600">Extend unbranched paths</text>
+<text x="28" y="837.32" font-size="12" fill="#56657a">Walk both ways from unused solid seeds; require one successor and</text>
+<text x="28" y="852.32" font-size="12" fill="#56657a">predecessor, stopping at visited k-mers.</text>
+</g>
+<g data-stage="bridge">
+<rect x="16" y="888" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="907.96" font-size="11" fill="#56657a" font-weight="600">If no solid successor</text>
+<text x="28" y="930.04" font-size="14" fill="#202c3a" font-weight="600">Bridge dead ends</text>
+<text x="28" y="950.32" font-size="12" fill="#56657a">Follow unique first-hit bitset links to an unused solid k-mer within 300</text>
+<text x="28" y="965.32" font-size="12" fill="#56657a">steps, including the endpoint.</text>
+</g>
+<g data-stage="output">
+<rect x="16" y="1009" width="448" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1030.04" font-size="14" fill="#202c3a" font-weight="600">Filter and write contigs</text>
+<text x="28" y="1050.32" font-size="12" fill="#56657a">Keep ≥ 500 bp; sort by length; write FASTA with mean counts as</text>
+<text x="28" y="1065.32" font-size="12" fill="#56657a">coverage (bridge interiors count as 1).</text>
+<text x="28" y="1079.96" font-size="11" fill="#56657a">Drops: paths shorter than 500 bp</text>
+</g>
+<g data-input="manifest">
+<rect x="16" y="64" width="448" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Read manifest</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">TSV; FASTQ(.gz) paths</text>
+</g>
+<g>
+<rect x="16" y="1119" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="1139.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Contigs</text>
+<text x="240" y="1156.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA; length and coverage</text>
+</g>
+<rect x="16" y="1185" width="8" height="8" transform="rotate(45 20 1189)" fill="#D55E00"/>
+<text x="30" y="1192.96" font-size="11" fill="#56657a">step uses a method outside the reference library (figure 2)</text>
+</svg>

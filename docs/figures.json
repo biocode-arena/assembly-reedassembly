@@ -1,0 +1,23 @@
+{
+  "flow_has_accent_key": true,
+  "flow_stage_count": 9,
+  "flow_stage_titles": [
+    "Read and pool sequences",
+    "Screen canonical 31-mers",
+    "Count candidate k-mers",
+    "Correct bases and recount",
+    "Select solid k-mers",
+    "Generate de Bruijn neighbours",
+    "Extend unbranched paths",
+    "Bridge dead ends",
+    "Filter and write contigs"
+  ],
+  "tool": "ReedAssembly",
+  "category": "assembly",
+  "ontology_task": "assembly",
+  "feed_date": "2026-11-11",
+  "ontology_row_count": 34,
+  "tool_method_count": 4,
+  "ontology_outside_count": 1,
+  "ontology_alt": "ReedAssembly ranks 20 of 23 in assembly (Combined 5.1, SOTA baseline 84.6). It uses 4 ontology methods; 1 is outside the reference library (1 published in field)."
+}

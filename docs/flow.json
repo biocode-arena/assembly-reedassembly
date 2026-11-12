@@ -1,0 +1,459 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "ReedAssembly",
+  "category": "assembly",
+  "source": {
+    "files": [
+      "build.sh",
+      "run.sh",
+      "src/asm.cpp"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-12"
+  },
+  "inputs": [
+    {
+      "id": "manifest",
+      "label": "Read manifest",
+      "format": "TSV; FASTQ(.gz) paths",
+      "read": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "load",
+      "title": "Read and pool sequences",
+      "detail": "Load all FASTQ paths from the manifest; pool samples and mates, keeping sequences without qualities.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [
+        "manifest"
+      ],
+      "evidence": [
+        {
+          "file": "run.sh",
+          "lines": [
+            8,
+            8
+          ],
+          "snippet": "exec \"$DIR/bin/asm\" \"$1\" \"$2\" \"$3\""
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            516,
+            539
+          ],
+          "snippet": "std::ifstream in(manifest);"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            547,
+            548
+          ],
+          "snippet": "for (auto& fn : files) load_fastq(fn, rs);"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            84,
+            93
+          ],
+          "snippet": "if (li % 4 == 1) {"
+        }
+      ]
+    },
+    {
+      "id": "screen",
+      "title": "Screen canonical 31-mers",
+      "detail": "Hash canonical 31-mers into first-hit and repeated-hit bitsets; skip windows with non-ACGT bases.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            505,
+            505
+          ],
+          "snippet": "int k = getenv(\"NBB_K\") ? atoi(getenv(\"NBB_K\")) : 31;"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            383,
+            394
+          ],
+          "snippet": "u64 c = std::min(f, rc);"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            399,
+            406
+          ],
+          "snippet": "if (old & m) __atomic_fetch_or(&b2[w], m, __ATOMIC_RELAXED);"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            562,
+            562
+          ],
+          "snippet": "build_index(rs, A, threads);"
+        }
+      ]
+    },
+    {
+      "id": "count",
+      "title": "Count candidate k-mers",
+      "detail": "Rescan reads; count each canonical key exactly when its repeated-hit hash bit is set.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            418,
+            423
+          ],
+          "snippet": "if (__atomic_load_n(&b2[w], __ATOMIC_RELAXED) & m2) A.tbl.add(c, h);"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            149,
+            166
+          ],
+          "snippet": "__atomic_fetch_add(&cnt[i], 1, __ATOMIC_RELAXED);"
+        }
+      ]
+    },
+    {
+      "id": "correct",
+      "title": "Correct bases and recount",
+      "detail": "One pass: take the first base change making all overlapping 31-mers solid (count ≥ 2); rebuild the index.",
+      "methods": [
+        "read_error_handling/kmer_based_correction/kmer_spectrum_correction"
+      ],
+      "condition": "If all Illumina",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            531,
+            531
+          ],
+          "snippet": "if (f[1] != \"illumina\") longmode = true;"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            560,
+            567
+          ],
+          "snippet": "int rounds = getenv(\"NBB_CORR\") ? atoi(getenv(\"NBB_CORR\")) : (longmode ? 0 : 1);"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            454,
+            470
+          ],
+          "snippet": "for (int w = w0; w <= w1 && ok; w++) ok = window_solid(s, w, k, A);"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            436,
+            445
+          ],
+          "snippet": "return A.solid_slot(c, slot);"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            564,
+            566
+          ],
+          "snippet": "build_index(rs, A, threads);"
+        }
+      ]
+    },
+    {
+      "id": "solid",
+      "title": "Select solid k-mers",
+      "detail": "Use exact count ≥ 2 for seeds and ordinary neighbours; retain low-count membership for bridges.",
+      "methods": [
+        "read_error_handling/kmer_based_correction/solid_kmer_filtering"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            556,
+            556
+          ],
+          "snippet": "A.T = (u32)(getenv(\"NBB_T\") ? atoi(getenv(\"NBB_T\")) : 2);"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            202,
+            205
+          ],
+          "snippet": "return slot >= 0 && tbl.cnt[slot] >= T;"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            333,
+            340
+          ],
+          "snippet": "if (tbl.keys[i] == KTable::EMPTY || tbl.cnt[i] < T) continue;"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            425,
+            429
+          ],
+          "snippet": "if (A.seen) free(A.seen);"
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "title": "Generate de Bruijn neighbours",
+      "detail": "Generate implicit edges by shifting oriented 31-mers one base, giving exact 30-base overlaps.",
+      "methods": [
+        "graph_model/de_bruijn_graph/single_k_de_bruijn"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            273,
+            282
+          ],
+          "snippet": "u64 n = ((f << 2) | (u64)b) & kmask;"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            290,
+            295
+          ],
+          "snippet": "u64 p = (nxt >> 2) | ((u64)x << (2 * (k - 1)));"
+        }
+      ]
+    },
+    {
+      "id": "walk",
+      "title": "Extend unbranched paths",
+      "detail": "Walk both ways from unused solid seeds; require one successor and predecessor, stopping at visited k-mers.",
+      "methods": [
+        "repeat_and_path_resolution/path_selection/unitig_extraction"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            288,
+            302
+          ],
+          "snippet": "if (visited[nslot]) break;"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            336,
+            348
+          ],
+          "snippet": "walk_right(seed, right, covsum, nk);"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            345,
+            350
+          ],
+          "snippet": "walk_right(rseed, left, covsum, nk);"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            571,
+            572
+          ],
+          "snippet": "A.build_unitigs(unitigs, minlen);"
+        }
+      ]
+    },
+    {
+      "id": "bridge",
+      "title": "Bridge dead ends",
+      "detail": "Follow unique first-hit bitset links to an unused solid k-mer within 300 steps, including the endpoint.",
+      "methods": [],
+      "condition": "If no solid successor",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            200,
+            200
+          ],
+          "snippet": "int max_bridge = 300;"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            207,
+            209
+          ],
+          "snippet": "return (seen[i >> 6] >> (i & 63)) & 1;"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            227,
+            244
+          ],
+          "snippet": "for (int step = 0; step < max_bridge; step++) {"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            248,
+            261
+          ],
+          "snippet": "if (visited[s]) return false;"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            284,
+            287
+          ],
+          "snippet": "if (!bridge(f, out, covsum, nk)) break;"
+        }
+      ]
+    },
+    {
+      "id": "output",
+      "title": "Filter and write contigs",
+      "detail": "Keep ≥ 500 bp; sort by length; write FASTA with mean counts as coverage (bridge interiors count as 1).",
+      "methods": [],
+      "condition": null,
+      "drops": "paths shorter than 500 bp",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            506,
+            506
+          ],
+          "snippet": "u64 minlen = getenv(\"NBB_MINLEN\") ? strtoull(getenv(\"NBB_MINLEN\"), nullptr, 10) : 500;"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            348,
+            353
+          ],
+          "snippet": "out.push_back({full, (double)covsum / (double)nk});"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            253,
+            254
+          ],
+          "snippet": "covsum += tbl.cnt[s] + (chain.size() - 1);"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            573,
+            574
+          ],
+          "snippet": "[](const Assembler::Unitig& a, const Assembler::Unitig& b) { return a.seq.size() > b.seq.size(); });"
+        },
+        {
+          "file": "src/asm.cpp",
+          "lines": [
+            582,
+            587
+          ],
+          "snippet": "fprintf(out, \">contig_%zu length=%zu cov=%.1f\\n\", i + 1, unitigs[i].seq.size(), unitigs[i].cov);"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "load"
+    ],
+    [
+      "screen"
+    ],
+    [
+      "count"
+    ],
+    [
+      "correct"
+    ],
+    [
+      "solid"
+    ],
+    [
+      "graph"
+    ],
+    [
+      "walk"
+    ],
+    [
+      "bridge"
+    ],
+    [
+      "output"
+    ]
+  ],
+  "loops": [
+    {
+      "first_row": 5,
+      "last_row": 7,
+      "label": "Resume each walk after a bridge"
+    }
+  ],
+  "bypass": [],
+  "outputs": [
+    {
+      "id": "contigs",
+      "label": "Contigs",
+      "format": "FASTA; length and coverage"
+    }
+  ]
+}
