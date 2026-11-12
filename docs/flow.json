@@ -25,7 +25,7 @@
     {
       "id": "load",
       "title": "Read and pool sequences",
-      "detail": "Load all FASTQ paths from the manifest; pool samples and mates, keeping sequences without qualities.",
+      "detail": "Load all FASTQ paths from the manifest; pool samples and mates, retaining sequences and discarding qualities.",
       "methods": [],
       "condition": null,
       "drops": null,

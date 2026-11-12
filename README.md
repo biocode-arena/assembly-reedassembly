@@ -22,14 +22,12 @@ Rank 20 of 23 in the assembly Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How ReedAssembly works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot. ◆ step uses a method outside the reference library (figure 2).*
 
-Manifest-listed FASTQ files are pooled without mate links or quality scores.
-The assembler encodes canonical k-mers in 64-bit integers, using k=31 by default.
-Two hashed bit sets prefilter candidates for counting in an atomic hash table; counts of at least two define solid k-mers by default.
-Unless overridden, all-Illumina input receives one correction round: the first single-base substitution that makes every overlapping window solid is retained, then the index is rebuilt.
-Walks extend both ways through unique solid successors and predecessors.
-At a dead end, a search bounded to 300 steps by default follows unique paths in the approximate seen-k-mer set and commits only upon reaching an unvisited solid k-mer.
-This membership test can admit unobserved k-mers.
-Contigs meeting the default 500 bp cutoff are sorted by length and written as FASTA with length and coverage estimates.
+- Pools FASTQ files without mate links or quality scores
+- Uses k=31 and counts of at least two to define solid canonical k-mers by default
+- Keeps the first substitution making all overlapping k-mers solid, by default in one round for all-Illumina input
+- Extends walks both ways through unique solid successors and predecessors
+- Bridges dead ends to unvisited solid k-mers via an approximate set of seen k-mers, with a default 300-step limit
+- Writes length-sorted FASTA with length and coverage estimates for contigs of at least 500 bp by default
 
 ## Design compared with established tools
 

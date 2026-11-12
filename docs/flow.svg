@@ -23,7 +23,7 @@
 <rect x="16" y="136" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
 <text x="28" y="157.04" font-size="14" fill="#202c3a" font-weight="600">Read and pool sequences</text>
 <text x="28" y="177.32" font-size="12" fill="#56657a">Load all FASTQ paths from the manifest; pool samples and mates,</text>
-<text x="28" y="192.32" font-size="12" fill="#56657a">keeping sequences without qualities.</text>
+<text x="28" y="192.32" font-size="12" fill="#56657a">retaining sequences and discarding qualities.</text>
 </g>
 <g data-stage="screen">
 <rect x="16" y="228" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
